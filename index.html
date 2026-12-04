@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わが家の防災チェック</title>
+<style>
+  :root {
+    --main: #d9480f;
+    --main-light: #fff4e6;
+    --blue: #1971c2;
+    --blue-light: #e7f5ff;
+    --green: #2b8a3e;
+    --green-light: #ebfbee;
+    --text: #212529;
+    --sub: #495057;
+    --line: #dee2e6;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header {
+    background: var(--main);
+    color: #fff;
+    padding: 14px 16px 10px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .05em; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+  nav {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  nav button {
+    flex: 1;
+    border: none;
+    background: none;
+    padding: 12px 4px 10px;
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--sub);
+    border-bottom: 4px solid transparent;
+    cursor: pointer;
+  }
+  nav button.active { color: var(--main); border-bottom-color: var(--main); }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  section { display: none; }
+  section.active { display: block; }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  h3 { font-size: 17px; margin: 0 0 8px; }
+  .lead { color: var(--sub); margin: 0 0 12px; font-size: 15px; }
+  .big-btn {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    margin-bottom: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+  }
+  .big-btn small { display: block; font-size: 14px; font-weight: normal; opacity: .95; }
+  .btn-orange { background: var(--main); }
+  .btn-blue { background: var(--blue); }
+  .btn-green { background: var(--green); }
+
+  /* 人数入力 */
+  .counter {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .counter:last-child { border-bottom: none; }
+  .counter .label { font-weight: bold; }
+  .counter .label small { display: block; font-weight: normal; font-size: 13px; color: var(--sub); }
+  .counter .ctrl { display: flex; align-items: center; gap: 10px; }
+  .counter button {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 2px solid var(--main); background: #fff; color: var(--main);
+    font-size: 24px; font-weight: bold; line-height: 1; cursor: pointer;
+  }
+  .counter .num { min-width: 2em; text-align: center; font-size: 22px; font-weight: bold; }
+  .days { display: flex; gap: 8px; }
+  .days button {
+    flex: 1; padding: 12px; font-size: 17px; font-weight: bold;
+    border: 2px solid var(--main); background: #fff; color: var(--main);
+    border-radius: 10px; cursor: pointer;
+  }
+  .days button.active { background: var(--main); color: #fff; }
+
+  /* 結果 */
+  .result-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border-radius: 10px; margin-bottom: 10px;
+  }
+  .result-row .icon { font-size: 34px; width: 44px; text-align: center; }
+  .result-row .what { font-size: 14px; color: var(--sub); }
+  .result-row .amount { font-size: 26px; font-weight: bold; }
+  .r-water { background: var(--blue-light); }
+  .r-food { background: var(--main-light); }
+  .r-toilet { background: var(--green-light); }
+  .bottles { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0 4px; font-size: 22px; }
+  .note { font-size: 13px; color: var(--sub); }
+
+  /* チェックリスト */
+  .progress { height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; margin: 6px 0 4px; }
+  .progress div { height: 100%; background: var(--green); width: 0; transition: width .3s; }
+  .check-group h3 { margin-top: 12px; }
+  .check-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 6px; border-bottom: 1px solid var(--line); cursor: pointer;
+  }
+  .check-item input { width: 26px; height: 26px; accent-color: var(--green); flex-shrink: 0; }
+  .check-item.done span { color: var(--sub); text-decoration: line-through; }
+  .tag { font-size: 12px; background: var(--main-light); color: var(--main); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+
+  /* クイズ */
+  .q-num { font-size: 14px; color: var(--sub); }
+  .q-scene { font-size: 19px; font-weight: bold; margin: 6px 0 14px; }
+  .choice {
+    display: block; width: 100%; text-align: left;
+    padding: 14px; margin-bottom: 10px;
+    border: 2px solid var(--blue); border-radius: 10px;
+    background: #fff; font-size: 17px; cursor: pointer; color: var(--text);
+  }
+  .choice.correct { background: var(--green-light); border-color: var(--green); }
+  .choice.wrong { background: #fff5f5; border-color: #e03131; }
+  .choice.picked { background: var(--blue-light); }
+  .choice:disabled { cursor: default; }
+  .explain { background: var(--bg); border-radius: 10px; padding: 14px; margin-top: 6px; }
+  .explain .head { font-weight: bold; font-size: 18px; margin-bottom: 4px; }
+  .talk { border-left: 4px solid var(--blue); padding-left: 10px; margin-top: 10px; font-size: 15px; }
+  .next-btn {
+    display: block; width: 100%; margin-top: 14px; padding: 14px;
+    background: var(--blue); color: #fff; border: none; border-radius: 10px;
+    font-size: 18px; font-weight: bold; cursor: pointer;
+  }
+  a { color: var(--blue); }
+  footer { text-align: center; font-size: 12px; color: var(--sub); padding: 8px 16px 28px; }
+  footer button { margin-top: 8px; font-size: 12px; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; color: var(--sub); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>わが家の防災チェック</h1>
+  <p>そなえを数える・考える</p>
+</header>
+
+<nav>
+  <button data-tab="home" class="active">はじめに</button>
+  <button data-tab="calc">備蓄計算</button>
+  <button data-tab="bag">持ち出し袋</button>
+  <button data-tab="quiz">クイズ</button>
+</nav>
+
+<main>
+  <!-- はじめに -->
+  <section id="home" class="active">
+    <div class="card">
+      <h2>家族みんなで、ためしてみよう</h2>
+      <p class="lead">地震などで電気・水道・お店が止まっても、家で何日か過ごせるように準備しておくことが大切です。</p>
+      <button class="big-btn btn-orange" data-go="calc">わが家に必要な量は？<small>家族の人数を入れて、水や食べ物の量を計算します</small></button>
+      <button class="big-btn btn-green" data-go="bag">持ち出し袋チェック<small>わが家に合った持ち物リストを確かめます</small></button>
+      <button class="big-btn btn-blue" data-go="quiz">あなたならどうする？<small>いろいろな場面で、どう動くかを考えるクイズです</small></button>
+    </div>
+    <p class="note">このアプリは地域の防災訓練の展示用に個人が作成したものです。正式な防災情報は、お住まいの市区町村の防災ページなどでご確認ください。</p>
+  </section>
+
+  <!-- 備蓄計算 -->
+  <section id="calc">
+    <div class="card">
+      <h2>家族の人数</h2>
+      <div id="counters"></div>
+    </div>
+    <div class="card">
+      <h2>何日分そなえる？</h2>
+      <div class="days">
+        <button data-days="3" class="active">3日分</button>
+        <button data-days="7">7日分</button>
+      </div>
+      <p class="note">最低3日分、できれば1週間分の備蓄がすすめられています（<a href="https://www.city.shinjuku.lg.jp/anzen/kikikanri01_000001_00210.html" target="_blank" rel="noopener">新宿区</a>ほか）。</p>
+    </div>
+    <div class="card" id="result"></div>
+  </section>
+
+  <!-- 持ち出し袋 -->
+  <section id="bag">
+    <div class="card">
+      <h2>持ち出し袋チェック</h2>
+      <p class="lead">家にあるものにチェックを入れましょう。「備蓄計算」で入れた家族に合わせて、リストが変わります。</p>
+      <div><b id="bag-count">0 / 0</b> そろっています</div>
+      <div class="progress"><div id="bag-bar"></div></div>
+    </div>
+    <div class="card" id="bag-list"></div>
+  </section>
+
+  <!-- クイズ -->
+  <section id="quiz">
+    <div class="card" id="quiz-box"></div>
+  </section>
+</main>
+
+<footer>
+  防災訓練 展示用試作版
+  <br><button id="reset">入力をすべて消す（展示用）</button>
+</footer>
+
+<script>
+/* ===== 保存（使えない環境でも動くように） ===== */
+const store = {
+  get(key, def) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+    catch (e) { return def; }
+  },
+  set(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+};
+
+/* ===== タブ切り替え ===== */
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === name));
+  if (name === "bag") renderBag();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => showTab(b.dataset.go));
+
+/* ===== 備蓄計算 =====
+   目安（変更する場合はここを編集）
+   ・水：1人1日3リットル、最低3日分（農林水産省）
+   ・食事：1人1日3食
+   ・簡易トイレ：1人1日5回（東京都総務局） */
+const PER_DAY = { water: 3, food: 3, toilet: 5 };
+
+const MEMBERS = [
+  { key: "adult",  label: "おとな",       sub: "中学生以上" },
+  { key: "child",  label: "子ども",       sub: "小学生くらいまで" },
+  { key: "baby",   label: "赤ちゃん",     sub: "乳幼児" },
+  { key: "senior", label: "お年寄り",     sub: "高齢の家族" },
+  { key: "pet",    label: "ペット",       sub: "犬・ねこなど（人数には入れません）" }
+];
+let family = store.get("family", { adult: 2, child: 1, baby: 0, senior: 0, pet: 0 });
+let days = store.get("days", 3);
+
+function renderCounters() {
+  const box = document.getElementById("counters");
+  box.innerHTML = MEMBERS.map(m => `
+    <div class="counter">
+      <div class="label">${m.label}<small>${m.sub}</small></div>
+      <div class="ctrl">
+        <button data-k="${m.key}" data-d="-1" aria-label="${m.label}を減らす">−</button>
+        <span class="num">${family[m.key]}</span>
+        <button data-k="${m.key}" data-d="1" aria-label="${m.label}を増やす">＋</button>
+      </div>
+    </div>`).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    family[k] = Math.max(0, Math.min(10, family[k] + Number(b.dataset.d)));
+    store.set("family", family);
+    renderCounters();
+    renderResult();
+  });
+}
+
+document.querySelectorAll("[data-days]").forEach(b => b.onclick = () => {
+  days = Number(b.dataset.days);
+  store.set("days", days);
+  document.querySelectorAll("[data-days]").forEach(x => x.classList.toggle("active", x === b));
+  renderResult();
+});
+
+function renderResult() {
+  const people = family.adult + family.child + family.baby + family.senior;
+  const box = document.getElementById("result");
+  if (people === 0) {
+    box.innerHTML = `<h2>必要な量</h2><p class="lead">家族の人数を入れてください。</p>`;
+    return;
+  }
+  const water = people * PER_DAY.water * days;
+  const food = people * PER_DAY.food * days;
+  const toilet = people * PER_DAY.toilet * days;
+  const bottles = Math.ceil(water / 2);
+  const shown = Math.min(bottles, 60);
+  const bottleIcons = "🧴".repeat(shown) + (bottles > shown ? ` …ほか${bottles - shown}本` : "");
+
+  box.innerHTML = `
+    <h2>${people}人家族・${days}日分に必要な量</h2>
+    <div class="result-row r-water">
+      <div class="icon">💧</div>
+      <div>
+        <div class="what">水（飲む・料理に使う）</div>
+        <div class="amount">${water} リットル</div>
+        <div>2リットルのペットボトルで <b>${bottles}本</b></div>
+        <div class="bottles">${bottleIcons}</div>
+      </div>
+    </div>
+    <div class="result-row r-food">
+      <div class="icon">🍙</div>
+      <div>
+        <div class="what">食事</div>
+        <div class="amount">${food} 食分</div>
+        <div class="note">ふだん食べているものを多めに買い、使ったら買い足す「ローリングストック」がおすすめです。</div>
+      </div>
+    </div>
+    <div class="result-row r-toilet">
+      <div class="icon">🚽</div>
+      <div>
+        <div class="what">簡易トイレ</div>
+        <div class="amount">${toilet} 回分</div>
+        <div class="note">水が止まるとトイレが流せません。忘れやすいそなえです。</div>
+      </div>
+    </div>
+    ${family.pet > 0 ? `<p class="note">ペットの水・フードも別に用意しましょう。</p>` : ""}
+    <p class="note">目安：水は1人1日3リットル、食事は1人1日3食、トイレは1人1日5回として計算しています。<br>
+    出典：<a href="https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki02_10.html" target="_blank" rel="noopener">農林水産省「大事な水、どうやって備えますか？」</a>（水）、
+    <a href="https://www.bousai.metro.tokyo.lg.jp/_res/projects/default_project/_page_/001/029/149/202406.pdf" target="_blank" rel="noopener">東京都総務局「事業所防災リーダー通信 2024 Vol.6」</a>（トイレ）</p>
+    <button class="next-btn" style="background:var(--green)" onclick="showTab('bag')">持ち出し袋をチェックする</button>`;
+}
+
+/* ===== 持ち出し袋 ===== */
+const BAG_BASE = [
+  { group: "いのちを守る", items: ["飲み水（500mLペットボトル）", "かんたんに食べられる食べ物", "懐中電灯（予備の電池も）", "笛（ホイッスル）", "マスク", "常備薬・お薬手帳のコピー"] },
+  { group: "連絡・情報", items: ["モバイルバッテリー・充電ケーブル", "携帯ラジオ", "家族の連絡先を書いたメモ", "小銭・現金"] },
+  { group: "くらし", items: ["簡易トイレ", "ウェットティッシュ", "タオル", "着がえ・下着", "雨具（レインコート）", "軍手", "ビニール袋"] }
+];
+const BAG_EXTRA = {
+  child:  { group: "子どもがいる家族", items: ["子どもの好きなおやつ", "小さなおもちゃ・本", "子どもの着がえ"] },
+  baby:   { group: "赤ちゃんがいる家族", items: ["粉ミルク・液体ミルク", "哺乳びん", "紙おむつ", "おしりふき", "抱っこひも"] },
+  senior: { group: "お年寄りがいる家族", items: ["入れ歯・入れ歯の洗浄剤", "予備の眼鏡", "補聴器の予備電池", "杖"] },
+  pet:    { group: "ペットがいる家族", items: ["ペットフード・水", "リード・キャリーバッグ", "ペットのトイレ用品", "ペットの写真（はぐれたとき用）"] }
+};
+let checked = store.get("checked", {});
+
+function bagGroups() {
+  const groups = [...BAG_BASE];
+  ["child", "baby", "senior", "pet"].forEach(k => { if (family[k] > 0) groups.push(BAG_EXTRA[k]); });
+  return groups;
+}
+
+function renderBag() {
+  const groups = bagGroups();
+  const list = document.getElementById("bag-list");
+  list.innerHTML = groups.map((g, gi) => `
+    <div class="check-group">
+      <h3>${g.group}${gi >= BAG_BASE.length ? '<span class="tag">わが家用</span>' : ""}</h3>
+      ${g.items.map(item => `
+        <label class="check-item ${checked[item] ? "done" : ""}">
+          <input type="checkbox" data-item="${item}" ${checked[item] ? "checked" : ""}>
+          <span>${item}</span>
+        </label>`).join("")}
+    </div>`).join("");
+  list.querySelectorAll("input").forEach(cb => cb.onchange = () => {
+    checked[cb.dataset.item] = cb.checked;
+    store.set("checked", checked);
+    cb.closest(".check-item").classList.toggle("done", cb.checked);
+    updateBagCount();
+  });
+  updateBagCount();
+}
+
+function updateBagCount() {
+  const all = bagGroups().flatMap(g => g.items);
+  const done = all.filter(i => checked[i]).length;
+  document.getElementById("bag-count").textContent = `${done} / ${all.length}`;
+  document.getElementById("bag-bar").style.width = (all.length ? done / all.length * 100 : 0) + "%";
+}
+
+/* ===== クイズ =====
+   answer: 正解の番号（0から）。null のときは正解を決めない「考える問い」
+   選択肢は表示のたびに並べ替えるので、ここでの順番は気にしなくてよい
+   src: 出典 [表示名, URL] */
+const SRC = {
+  gov:   ["政府広報オンライン「発災時の行動」", "https://www.gov-online.go.jp/tokusyu/bousai/disaster.html"],
+  jma:   ["気象庁 横浜地方気象台「地震への備え」", "https://www.data.jma.go.jp/yokohama/since1923/100th_event/sonae.html"],
+  fire:  ["総務省 消防研究センター「地震後の火災防止について」", "https://www.soumu.go.jp/menu_kyotsuu/important/103794_05.html"],
+  toilet:["新宿区「マンションにおける災害時のトイレ問題」", "https://www.city.shinjuku.lg.jp/anzen/kikikanri01_000001_00279.html"],
+  ntt:   ["NTTグループ「災害用伝言ダイヤル（171）」", "https://group.ntt/jp/disaster/service/171.html"],
+  fukko: ["復興庁「防災・伝承ガイド」", "https://www.reconstruction.go.jp/topics/main-cat1/sub-cat1-22/densyo-guide19.pdf"]
+};
+const QUIZ = [
+  {
+    scene: "家にいるとき、大きくゆれはじめました。まず、どうする？",
+    choices: ["すぐに外へにげる", "つくえの下にもぐって頭を守る", "テレビをつけてニュースを見る"],
+    answer: 1,
+    explain: "ゆれている間に動くと、たおれた家具や落ちてきた物でけがをすることがあります。じょうぶな机の下などで頭を守り、ゆれがおさまるのを待ちましょう。あわてて外へ飛び出すのも危険です。",
+    talk: "家の中で「ここなら安全」という場所はどこか、家族で確かめてみましょう。",
+    src: ["gov"]
+  },
+  {
+    scene: "ゆれがおさまりました。部屋の中を歩くときに気をつけることは？",
+    choices: ["はだしで静かに歩く", "くつやスリッパをはく", "電気をつけて明るくする"],
+    answer: 1,
+    explain: "割れたガラスや食器が床に散らばっているかもしれません。足をけがすると、にげることがむずかしくなります。くつやスリッパで足を守りましょう。",
+    talk: "ねる部屋のそばに、スリッパや懐中電灯を置いておくと安心です。",
+    src: ["jma"]
+  },
+  {
+    scene: "夜に停電して、まっくらになりました。明かりはどうする？",
+    choices: ["ろうそくに火をつける", "懐中電灯やランタンを使う", "スマホのライトをずっとつけておく"],
+    answer: 1,
+    explain: "地震のあとは、物がちらばっていて燃えやすく、ろうそくの火が火事の原因になることがあります。懐中電灯やランタンを使いましょう。スマホは連絡用に電池を残しておくことも大切です。",
+    talk: "懐中電灯がどこにあるか、家族みんな知っていますか？",
+    src: ["fire"]
+  },
+  {
+    scene: "大きな地震のあと、トイレはどうする？",
+    choices: ["水が出るなら、いつものように流す", "流さずに、便器に袋をつけて簡易トイレとして使う", "がまんする"],
+    answer: 1,
+    explain: "大きな地震のあとは、水が出ていても、建物の排水管や下水道がこわれていて流せないことがあります。流すと、あふれたり下の階にもれたりするおそれがあります。がまんして水を飲まないでいると、体調をくずします。",
+    talk: "わが家に簡易トイレは何回分ありますか？「備蓄計算」で確かめてみましょう。",
+    src: ["toilet"]
+  },
+  {
+    scene: "家族とはなればなれのとき、地震が起きました。電話がつながりません。どうする？",
+    choices: ["つながるまで何度も電話する", "災害用伝言ダイヤル（171）で伝言を残す", "家族をさがしに歩き回る"],
+    answer: 1,
+    explain: "災害のときは電話がとてもつながりにくくなります。「171」に電話すると、声で伝言を残したり聞いたりできます。毎月1日と15日などには、ためしに使ってみることができます。",
+    talk: "はなればなれになったときに集まる場所を、家族で決めていますか？",
+    src: ["ntt"]
+  },
+  {
+    scene: "通学路を歩いているとき、ゆれはじめました。どこにいるとあぶない？",
+    choices: ["ブロックべいや、ガラスの多い建物のそば", "まわりに何もない広い場所", "どこでも同じ"],
+    answer: 0,
+    explain: "ブロックべいはたおれてくることがあり、建物の窓ガラスは割れて落ちてくることがあります。そばからはなれましょう。",
+    talk: "いつも通る道で、あぶなそうな場所をいっしょに探してみましょう。",
+    src: ["fukko"]
+  },
+  {
+    scene: "避難所で、となりの小さな子がずっと泣いています。家族はつかれた様子です。あなたならどうする？",
+    choices: ["声をかけてみる", "おとなに伝える", "そっとしておく"],
+    answer: null,
+    explain: "これには一つの正解はありません。声をかけると安心する子もいれば、知らない人に話しかけられてこわがる子もいます。家族が休みたいこともあります。",
+    talk: "えらんだ理由を、まわりの人と話してみましょう。ほかの人はどう考えたかな？",
+    src: []
+  }
+];
+let qIndex = 0, score = 0, scored = 0;
+let order = [];  // 表示順 → 元の選択肢番号
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function srcHtml(keys) {
+  if (!keys.length) return "";
+  return `<div class="note" style="margin-top:8px">出典：` +
+    keys.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join("、") + `</div>`;
+}
+
+function renderQuiz() {
+  const box = document.getElementById("quiz-box");
+  if (qIndex >= QUIZ.length) {
+    box.innerHTML = `
+      <h2>おつかれさまでした</h2>
+      <p style="font-size:20px">${scored}問中 <b>${score}問</b> 正解でした。</p>
+      <p class="lead">クイズで話し合ったことを、家に帰ってから家族とも話してみてください。</p>
+      <button class="next-btn" onclick="qIndex=0;score=0;scored=0;renderQuiz()">もう一度ちょうせんする</button>
+      <button class="next-btn" style="background:var(--main)" onclick="showTab('calc')">備蓄計算をする</button>`;
+    return;
+  }
+  const q = QUIZ[qIndex];
+  order = shuffle(q.choices.map((_, i) => i));
+  box.innerHTML = `
+    <div class="q-num">${qIndex + 1} / ${QUIZ.length}${q.answer === null ? "　（考える問い）" : ""}</div>
+    <div class="q-scene">${q.scene}</div>
+    ${order.map((orig, pos) => `<button class="choice" data-i="${orig}">${q.choices[orig]}</button>`).join("")}
+    <div id="q-after"></div>`;
+  box.querySelectorAll(".choice").forEach(b => b.onclick = () => answerQuiz(Number(b.dataset.i)));
+}
+
+function answerQuiz(picked) {
+  const q = QUIZ[qIndex];
+  const all = document.querySelectorAll(".choice");
+  all.forEach(b => b.disabled = true);
+  const buttons = {};
+  all.forEach(b => buttons[Number(b.dataset.i)] = b);
+  let head;
+  if (q.answer === null) {
+    buttons[picked].classList.add("picked");
+    head = "あなたの考えは？";
+  } else {
+    scored++;
+    buttons[q.answer].classList.add("correct");
+    if (picked === q.answer) { score++; head = "正解です"; }
+    else { buttons[picked].classList.add("wrong"); head = "ざんねん。こたえは「" + q.choices[q.answer] + "」"; }
+  }
+  document.getElementById("q-after").innerHTML = `
+    <div class="explain">
+      <div class="head">${head}</div>
+      <div>${q.explain}</div>
+      <div class="talk">${q.talk}</div>
+      ${srcHtml(q.src)}
+    </div>
+    <button class="next-btn">${qIndex + 1 < QUIZ.length ? "次の問題へ" : "結果を見る"}</button>`;
+  document.querySelector("#q-after .next-btn").onclick = () => { qIndex++; renderQuiz(); window.scrollTo(0, 0); };
+}
+
+/* ===== 展示用リセット ===== */
+document.getElementById("reset").onclick = () => {
+  family = { adult: 2, child: 1, baby: 0, senior: 0, pet: 0 };
+  days = 3; checked = {};
+  store.set("family", family); store.set("days", days); store.set("checked", checked);
+  document.querySelectorAll("[data-days]").forEach(x => x.classList.toggle("active", x.dataset.days === "3"));
+  qIndex = 0; score = 0; scored = 0;
+  renderCounters(); renderResult(); renderQuiz();
+  showTab("home");
+};
+
+/* ===== 初期表示 ===== */
+document.querySelectorAll("[data-days]").forEach(x => x.classList.toggle("active", Number(x.dataset.days) === days));
+renderCounters();
+renderResult();
+renderQuiz();
+</script>
+</body>
+</html>
