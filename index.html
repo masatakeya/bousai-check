@@ -197,7 +197,7 @@
         <button data-days="3" class="active">3日分</button>
         <button data-days="7">7日分</button>
       </div>
-      <p class="note">最低3日分、できれば1週間分の備蓄がすすめられています（<a href="https://www.city.shinjuku.lg.jp/anzen/kikikanri01_000001_00210.html" target="_blank" rel="noopener">新宿区</a>ほか）。</p>
+      <p class="note">調布市は、各家庭で最低3日分の水・食料などを備蓄するよう呼びかけています（<a href="https://www.city.chofu.lg.jp/documents/210/ichiran_1.pdf" target="_blank" rel="noopener">調布市「備蓄倉庫の物資一覧」</a>）。できれば1週間分あると、より安心です（<a href="https://www.city.shinjuku.lg.jp/anzen/kikikanri01_000001_00210.html" target="_blank" rel="noopener">新宿区</a>）。</p>
     </div>
     <div class="card" id="result"></div>
   </section>
@@ -248,9 +248,10 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => showTab(b.
 
 /* ===== 備蓄計算 =====
    目安（変更する場合はここを編集）
-   ・水：1人1日3リットル、最低3日分（農林水産省）
+   ・水：1人1日3リットル（調布市「Let's防災」）
    ・食事：1人1日3食
-   ・簡易トイレ：1人1日5回（東京都総務局） */
+   ・簡易トイレ：1人1日5回（調布市「Let's防災」）
+   ・日数：最低3日分（調布市「備蓄倉庫の物資一覧」）、できれば1週間分（新宿区） */
 const PER_DAY = { water: 3, food: 3, toilet: 5 };
 
 const MEMBERS = [
@@ -333,8 +334,7 @@ function renderResult() {
     </div>
     ${family.pet > 0 ? `<p class="note">ペットの水・フードも別に用意しましょう。</p>` : ""}
     <p class="note">目安：水は1人1日3リットル、食事は1人1日3食、トイレは1人1日5回として計算しています。<br>
-    出典：<a href="https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki02_10.html" target="_blank" rel="noopener">農林水産省「大事な水、どうやって備えますか？」</a>（水）、
-    <a href="https://www.bousai.metro.tokyo.lg.jp/_res/projects/default_project/_page_/001/029/149/202406.pdf" target="_blank" rel="noopener">東京都総務局「事業所防災リーダー通信 2024 Vol.6」</a>（トイレ）</p>
+    出典：<a href="https://www.city.chofu.lg.jp/documents/11389/letsbousai.pdf" target="_blank" rel="noopener">調布市総合防災安全課「Let's防災」</a>（水・トイレ）</p>
     <button class="next-btn" style="background:var(--green)" onclick="showTab('bag')">持ち出し袋をチェックする</button>`;
 }
 
@@ -394,6 +394,7 @@ const SRC = {
   gov:   ["政府広報オンライン「発災時の行動」", "https://www.gov-online.go.jp/tokusyu/bousai/disaster.html"],
   jma:   ["気象庁 横浜地方気象台「地震への備え」", "https://www.data.jma.go.jp/yokohama/since1923/100th_event/sonae.html"],
   fire:  ["総務省 消防研究センター「地震後の火災防止について」", "https://www.soumu.go.jp/menu_kyotsuu/important/103794_05.html"],
+  chofuToilet:["調布市 市報 2024年9月5日号「非常時のトイレの使用方法」", "https://www.city.chofu.lg.jp/documents/12863/s240905_04.pdf"],
   toilet:["新宿区「マンションにおける災害時のトイレ問題」", "https://www.city.shinjuku.lg.jp/anzen/kikikanri01_000001_00279.html"],
   ntt:   ["NTTグループ「災害用伝言ダイヤル（171）」", "https://group.ntt/jp/disaster/service/171.html"],
   fukko: ["復興庁「防災・伝承ガイド」", "https://www.reconstruction.go.jp/topics/main-cat1/sub-cat1-22/densyo-guide19.pdf"]
@@ -427,9 +428,9 @@ const QUIZ = [
     scene: "大きな地震のあと、トイレはどうする？",
     choices: ["水が出るなら、いつものように流す", "流さずに、便器に袋をつけて簡易トイレとして使う", "がまんする"],
     answer: 1,
-    explain: "大きな地震のあとは、水が出ていても、建物の排水管や下水道がこわれていて流せないことがあります。流すと、あふれたり下の階にもれたりするおそれがあります。がまんして水を飲まないでいると、体調をくずします。",
+    explain: "大きな地震のあとは、水が出ていても、建物の排水管や下水道がこわれていて流せないことがあります。流すと、あふれたり下の階にもれたりするおそれがあります。がまんして水を飲まないでいると、体調をくずします。便器にゴミ袋をかぶせ、携帯トイレや凝固剤を使いましょう。",
     talk: "わが家に簡易トイレは何回分ありますか？「備蓄計算」で確かめてみましょう。",
-    src: ["toilet"]
+    src: ["toilet", "chofuToilet"]
   },
   {
     scene: "家族とはなればなれのとき、地震が起きました。電話がつながりません。どうする？",
